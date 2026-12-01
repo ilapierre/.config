@@ -2,8 +2,6 @@ vim.opt.wrap = false
 vim.opt.number = true
 vim.opt.relativenumber = true
 
-vim.o.autoread = true -- Requires Neovim 0.13
-
 vim.opt.signcolumn = "yes:1" -- Padding for Gitsigns
 
 vim.opt.clipboard:append { 'unnamed', 'unnamedplus' }
