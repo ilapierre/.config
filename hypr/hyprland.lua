@@ -5,7 +5,8 @@ local colors = dofile(os.getenv("HOME") .. "/.config/hypr/colors.lua")
 ------------------
 
 local terminal    = "kitty"
-local fileManager = "thunar"
+local fileManager = "dolphin"
+local browser = "brave-origin --load-extension=/home/ian/.cache/noctalia/ungoogled-chromium/theme"
 local ipc         = "noctalia msg "
 local mainMod     = "SUPER"
 
@@ -13,15 +14,13 @@ local mainMod     = "SUPER"
 -- MONITORS
 ------------------
 
--- LG UltraGear 3440x1440, native panel does 160Hz and HDR10 (BT.2020 + ST2084 PQ, ~408 nit peak)
 hl.monitor({
-    output   = "DP-2",
-    mode     = "3440x1440@160",
-    position = "0x0",
-    scale    = 1,
-    bitdepth = 10,
-    cm       = "srgb", -- accurate desktop colors; this panel doesn't cover enough of BT.2020 for "wide"/"auto" to look right at idle
-    vrr      = 1,       -- confirmed working: panel does support adaptive sync over DP
+  output       = "",
+  mode         = "highrr",
+  -- scale        = "auto",
+  -- scale        = "1.07",
+  scale        = "1.25",
+  supports_hdr = 0,
 })
 
 ------------------
@@ -38,14 +37,11 @@ hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 -- AUTOSTART
 ------------------
 
--- exec-once equivalent: fires only at startup, not on config reload
 hl.on("hyprland.start", function()
-    hl.exec_cmd("noctalia")
+  hl.exec_cmd("noctalia")
+  hl.exec_cmd("solaar -w hide") -- Solaar for Logitech devices
+  hl.exec_cmd("while true; do python ~/.tasks/cow.py; sleep 720; done") -- Moral support cow
 end)
-
--- exec equivalent: runs on every config reload
-hl.exec_cmd('gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"')
-hl.exec_cmd('gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"')
 
 ------------------
 -- LOOK AND FEEL
@@ -53,9 +49,9 @@ hl.exec_cmd('gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"
 
 hl.config({
     general = {
-        gaps_in     = 5,
-        gaps_out    = 10,
-        border_size = 0,
+        gaps_in     = 7,
+        gaps_out    = 7,
+        border_size = 2,
     },
     decoration = {
         rounding       = 20,
@@ -74,7 +70,7 @@ hl.config({
         },
     },
     animations = {
-        enabled = true,
+        enabled = false, -- NOTE: OR true. I can't decide.
     },
     dwindle = {
         preserve_split = true,
@@ -83,11 +79,14 @@ hl.config({
         new_status = "master",
     },
     misc = {
-        force_default_wallpaper = -1,
-        disable_hyprland_logo   = false,
+        force_default_wallpaper = 0,
+        disable_hyprland_logo   = true,
     },
     render = {
-        cm_auto_hdr = 1, -- fullscreen apps that request HDR (games, mpv/browser video) get switched to real HDR automatically
+        cm_auto_hdr = 0,
+    },
+    xwayland = {
+      force_zero_scaling = true
     },
     input = {
         kb_layout  = "us,ca",
@@ -165,8 +164,10 @@ hl.bind(mainMod .. "+RETURN",  hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. "+SHIFT+Q", hl.dsp.window.close())
 hl.bind(mainMod .. "+M",       hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
 hl.bind(mainMod .. "+E",       hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. "+B",       hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. "+V",       hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. "+D",       hl.dsp.exec_cmd(ipc .. " panel-toggle launcher"))
+hl.bind(mainMod .. "+SHIFT+N", hl.dsp.exec_cmd(ipc .. " panel-toggle control-center"))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(ipc .. "window-switcher"))
 hl.bind(mainMod .. "+P",       hl.dsp.window.pseudo())
 hl.bind(mainMod .. "+SHIFT+J", hl.dsp.layout("togglesplit"))
@@ -215,10 +216,10 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 -- Session control
--- hl.bind(mainMod .. "+L",       hl.dsp.exec_cmd(ipc .. " session lock"))
+hl.bind(mainMod .. "+ALT+L",       hl.dsp.exec_cmd(ipc .. " session lock"))
 
 -- Screenshot
-hl.bind("ALT+P", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind(mainMod .. "+SHIFT+P",       hl.dsp.exec_cmd(ipc .. " screenshot-region"))
 
 ------------------
 -- WINDOW RULES

@@ -2,19 +2,19 @@ vim.opt.wrap = false
 vim.opt.number = true
 vim.opt.relativenumber = true
 
-vim.o.autoread = true
+vim.o.autoread = true -- Requires Neovim 0.13
+
+vim.opt.signcolumn = "yes:1" -- Padding for Gitsigns
 
 vim.opt.clipboard:append { 'unnamed', 'unnamedplus' }
-
-vim.cmd.colorscheme "base16-tinta"
--- vim.cmd.colorscheme "no-clown-fiesta-light"
--- vim.cmd.colorscheme "no-clown-fiesta"
 
 vim.opt.cmdheight = 0
 
 vim.opt.splitright = true
 
 vim.diagnostic.config({ virtual_text = true })
+
+vim.opt.guicursor="n-v-c:block"
 
 -- indentation
 vim.cmd("filetype plugin indent on")
